@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Squishy Trade</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#ff8bd1,#7ee8ff,#fff27e);
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+color:white;
+font-size:40px;
+margin-bottom:20px;
+text-shadow:2px 2px 5px #555;
+}
+
+.card{
+background:white;
+border-radius:20px;
+padding:20px;
+margin-bottom:20px;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+h2{
+color:#444;
+margin-bottom:15px;
+}
+
+
+input{
+width:100%;
+padding:12px;
+border-radius:12px;
+border:2px solid #ddd;
+margin-bottom:10px;
+font-size:16px;
+}
+
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+margin:3px;
+}
+
+
+.add{
+background:#ff4fa3;
+color:white;
+}
+
+
+.your{
+background:#ff9800;
+color:white;
+}
+
+
+.their{
+background:#2196f3;
+color:white;
+}
+
+
+.remove{
+background:#f44336;
+color:white;
+}
+
+
+.check{
+background:#4caf50;
+color:white;
+}
+
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+gap:15px;
+}
+
+
+.squishy{
+background:#f3f3f3;
+padding:15px;
+border-radius:15px;
+text-align:center;
+}
+
+
+.tradebox{
+background:#f5f5f5;
+padding:15px;
+border-radius:15px;
+min-height:150px;
+}
+
+
+.tradeitem{
+background:white;
+padding:8px;
+margin:5px;
+border-radius:10px;
+}
+
+
+.result{
+text-align:center;
+font-size:30px;
+font-weight:bold;
+margin-top:15px;
+}
+
+
+@media(max-width:600px){
+
+h1{
+font-size:32px;
+}
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>Squishy Trade</h1>
+
+
+<div class="card">
+
+<h2>Add Squishy</h2>
+
+<input id="name" placeholder="Squishy name">
+
+
+<button class="add" onclick="addSquishy()">
+Add Squishy
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Your Collection</h2>
+
+<div id="list" class="grid"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Trade</h2>
+
+
+<div class="tradebox">
+
+<h3>Your Side</h3>
+
+<div id="yourTrade"></div>
+
+</div>
+
+
+<br>
+
+
+<div class="tradebox">
+
+<h3>Their Side</h3>
+
+<div id="theirTrade"></div>
+
+</div>
+
+
+<button class="check" onclick="checkTrade()">
+Check Trade
+</button>
+
+
+<div id="result" class="result"></div>
+
+
+</div>
+
+
+</div>
+
+
+<script>
+
+let squishies =
+JSON.parse(localStorage.getItem("squishies")) || [];
+
+let yourTrade=[];
+let theirTrade=[];
+
+
+function save(){
+
+localStorage.setItem(
+"squishies",
+JSON.stringify(squishies)
+);
+
+}
+
+
+function addSquishy(){
+
+let name =
+document.getElementById("name").value.trim();
+
+
+if(name===""){
+alert("Enter a squishy name");
+return;
+}
+
+
+squishies.push({
+
+name:name,
+
+points:0
+
+});
+
+
+save();
+
+render();
+
+
+document.getElementById("name").value="";
+
+}
+
+
+function render(){
+
+let list =
+document.getElementById("list");
+
+
+list.innerHTML="";
+
+
+squishies.forEach((s,i)=>{
+
+
+list.innerHTML += `
+
+<div class="squishy">
+
+<h3>${s.name}</h3>
+
+
+<p>
+Points:
+<input type="number"
+value="${s.points}"
+onchange="changePoints(${i},this.value)">
+</p>
+
+
+<button class="your"
+onclick="addYour(${i})">
+Your Side
+</button>
+
+
+<button class="their"
+onclick="addTheir(${i})">
+Their Side
+</button>
+
+
+<button class="remove"
+onclick="removeSquishy(${i})">
+Remove
+</button>
+
+
+</div>
+
+`;
+
+});
+
+
+showTrades();
+
+}
+
+
+function changePoints(i,value){
+
+squishies[i].points =
+Number(value)||0;
+
+save();
+
+} 
+
+function removeSquishy(i){
+
+let sure =
+confirm(
+"Are you sure you want to remove this squishy?"
+);
+
+
+if(!sure){
+return;
+}
+
+
+squishies.splice(i,1);
+
+
+yourTrade =
+yourTrade.filter(x=>x!==i);
+
+
+theirTrade =
+theirTrade.filter(x=>x!==i);
+
+
+save();
+
+render();
+
+}
+
+
+
+function addYour(i){
+
+if(!yourTrade.includes(i)){
+
+yourTrade.push(i);
+
+}
+
+showTrades();
+
+}
+
+
+
+function addTheir(i){
+
+if(!theirTrade.includes(i)){
+
+theirTrade.push(i);
+
+}
+
+showTrades();
+
+}
+
+
+
+function removeYour(i){
+
+yourTrade =
+yourTrade.filter(x=>x!==i);
+
+showTrades();
+
+}
+
+
+
+function removeTheir(i){
+
+theirTrade =
+theirTrade.filter(x=>x!==i);
+
+showTrades();
+
+}
+
+
+
+
+function showTrades(){
+
+
+let y =
+document.getElementById("yourTrade");
+
+
+let t =
+document.getElementById("theirTrade");
+
+
+y.innerHTML="";
+
+t.innerHTML="";
+
+
+
+yourTrade.forEach(i=>{
+
+
+let s =
+squishies[i];
+
+
+if(s){
+
+y.innerHTML += `
+
+<div class="tradeitem">
+
+${s.name} -
+${s.points} points
+
+<button class="remove"
+onclick="removeYour(${i})">
+X
+</button>
+
+</div>
+
+`;
+
+}
+
+
+});
+
+
+
+
+theirTrade.forEach(i=>{
+
+
+let s =
+squishies[i];
+
+
+if(s){
+
+t.innerHTML += `
+
+<div class="tradeitem">
+
+${s.name} -
+${s.points} points
+
+<button class="remove"
+onclick="removeTheir(${i})">
+X
+</button>
+
+</div>
+
+`;
+
+}
+
+
+});
+
+
+}
+
+
+
+
+function checkTrade(){
+
+
+let yourPoints=0;
+
+let theirPoints=0;
+
+
+
+yourTrade.forEach(i=>{
+
+
+if(squishies[i]){
+
+yourPoints +=
+Number(squishies[i].points);
+
+}
+
+
+});
+
+
+
+
+theirTrade.forEach(i=>{
+
+
+if(squishies[i]){
+
+theirPoints +=
+Number(squishies[i].points);
+
+}
+
+
+});
+
+
+
+
+let result =
+document.getElementById("result");
+
+
+
+if(theirPoints > yourPoints){
+
+
+result.style.color="green";
+
+result.innerHTML =
+"WIN<br>Their side: "
++ theirPoints +
+"<br>Your side: "
++ yourPoints;
+
+
+}
+
+
+else if(theirPoints < yourPoints){
+
+
+result.style.color="red";
+
+
+result.innerHTML =
+"LOSS<br>Their side: "
++ theirPoints +
+"<br>Your side: "
++ yourPoints;
+
+
+}
+
+
+else{
+
+
+result.style.color="orange";
+
+
+result.innerHTML =
+"FAIR<br>Both sides: "
++ yourPoints;
+
+
+}
+
+
+}
+
+
+
+
+render();
+
+
+</script>
+
+
+</body>
+
+</html>
+
